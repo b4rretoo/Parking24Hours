@@ -1,26 +1,51 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, Image } from "react-native";
+import { View, Text, TouchableOpacity, Image, Alert } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import styles from "./style";
+import axios from "axios";
+import { API_URL } from "../../constants";
 
-export default function Saida({ navigation, route, vagas, setVagas }) {
-  const [placaSelecionada, setPlacaSelecionada] = useState("");
-  const vagaId = route.params?.vagaId; 
+export default function Saida({ navigation, route }) {
+ 
+  const { vagas = [], setVagas } = route.params || {};
 
-  const retirarVeiculo = () => {
+  
+  const placasOcupadas = vagas.filter((v) => v.placa !== "");
+
+  
+  const [placaSelecionada, setPlacaSelecionada] = useState(
+    placasOcupadas[0]?.placa || ""
+  );
+
+  
+  const retirarVeiculo = async () => {
     if (!placaSelecionada) return;
 
-    const novasVagas = vagas.map((vaga) =>
-      vaga.placa === placaSelecionada ? { ...vaga, placa: "", data: "", hora: "" } : vaga
-    );
+    try {
+      
+      const response = await axios.put(`${API_URL}/api/veiculos/saida`, {
+        placa: placaSelecionada,
+      }, {
+        headers: { "Content-Type": "application/json" }
+      });
 
-    setVagas(novasVagas);
-    setPlacaSelecionada("");
+    
+      const veiculoSaindo = response.data.veiculo;
+      const novasVagas = vagas.map((vaga) =>
+        vaga.placa === veiculoSaindo.placa
+          ? { ...vaga, placa: "", data: "", hora: "" }
+          : vaga
+      );
+      setVagas(novasVagas);
 
-    navigation.navigate("Lista");
+      Alert.alert("Sucesso", response.data.mensagem);
+      navigation.navigate("Lista");
+
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+      Alert.alert("Erro", "Não foi possível liberar a saída do veículo");
+    }
   };
-
-  const placasOcupadas = vagas.filter((v) => v.placa !== ""); 
 
   return (
     <View style={styles.container}>
@@ -34,22 +59,25 @@ export default function Saida({ navigation, route, vagas, setVagas }) {
 
       <Text style={styles.title}>Retirada de Veículo</Text>
 
-      <View style={styles.dropdownContainer}>
-        <Picker
-          selectedValue={placaSelecionada}
-          onValueChange={(v) => setPlacaSelecionada(v)}
-          style={styles.dropdown}
-        >
-          <Picker.Item label="Selecione a placa" value="" />
-          {placasOcupadas.map((vaga) => (
-            <Picker.Item
-              key={vaga.id}
-              label={`Vaga ${vaga.id} - ${vaga.placa}`}
-              value={vaga.placa}
-            />
-          ))}
-        </Picker>
-      </View>
+      {placasOcupadas.length > 0 ? (
+        <View style={styles.dropdownContainer}>
+          <Picker
+            selectedValue={placaSelecionada}
+            onValueChange={(v) => setPlacaSelecionada(v)}
+            style={styles.dropdown}
+          >
+            {placasOcupadas.map((vaga) => (
+              <Picker.Item
+                key={vaga.id}
+                label={`Vaga ${vaga.id} - ${vaga.placa}`}
+                value={vaga.placa}
+              />
+            ))}
+          </Picker>
+        </View>
+      ) : (
+        <Text style={{ marginTop: 20 }}>Não há veículos para retirada</Text>
+      )}
 
       <TouchableOpacity style={styles.button} onPress={retirarVeiculo}>
         <Text style={styles.buttonText}>Confirmar</Text>

@@ -5,7 +5,6 @@ import styles from "./style";
 export default function Lista({ navigation, vagas, setVagas }) {
   return (
     <View style={styles.container}>
-   
       <TouchableOpacity
         style={styles.backButton}
         onPress={() => navigation.navigate("Inicial")}
@@ -22,9 +21,11 @@ export default function Lista({ navigation, vagas, setVagas }) {
             style={styles.card}
             onPress={() => {
               if (vaga.placa === "") {
-                navigation.navigate("Entrada", { vagaId: vaga.id });
+               
+                navigation.navigate("Entrada", { vagas, setVagas, vagaId: vaga.id });
               } else {
-                navigation.navigate("Saida", { vagaId: vaga.id });
+                
+                navigation.navigate("Saida", { vagas, setVagas });
               }
             }}
           >

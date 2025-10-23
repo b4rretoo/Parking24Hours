@@ -1,11 +1,32 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import styles from "./style";
+import axios from "axios";
+import { API_URL } from "../../constants";
+
 
 export default function Logar({ navigation }) {
   const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
+const [senha, setSenha] = useState("");
 
+const handleSubmit = async () => {
+  try {
+
+      const response = await axios.post(`${API_URL}/auth/login`, {
+        email,
+        senha
+      }, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      alert ("Login realizado com sucesso:");
+      navigation.navigate("Lista");
+  } catch (error) {
+   
+      alert("Erro ao realizar login", error);
+  }
+};
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
@@ -15,7 +36,7 @@ export default function Logar({ navigation }) {
         placeholder="Digite seu email"
         placeholderTextColor="#999999"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(e) => setEmail(e)}
       />
 
       <TextInput
@@ -24,12 +45,12 @@ export default function Logar({ navigation }) {
         placeholderTextColor="#999999"
         secureTextEntry
         value={senha}
-        onChangeText={setSenha}
+        onChangeText={(e) => setSenha(e)}
       />
 
       <TouchableOpacity
         style={[styles.button, { marginTop: 101 }]}
-        onPress={() => navigation.navigate("Lista")}
+        onPress={handleSubmit}
       >
         <Text style={styles.buttonText}>Login</Text>
       </TouchableOpacity>
@@ -45,4 +66,4 @@ export default function Logar({ navigation }) {
       </TouchableOpacity>
     </View>
   );
-}
+};

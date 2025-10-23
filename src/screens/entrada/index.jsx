@@ -1,22 +1,48 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, Alert } from "react-native";
 import styles from "./style";
+import axios from "axios";
+import { API_URL } from "../../constants";
 
-export default function Entrada({ navigation, route, vagas, setVagas }) {
-  const vagaId = route.params?.vagaId;
-
+export default function Entrada({ navigation, route }) {
+  const { vagas, setVagas, vagaId } = route.params;
   const [placa, setPlaca] = useState("");
 
-  const confirmar = () => {
-    if (!placa || vagaId == null) return;
+  const liberarEntrada = async () => {
+    if (!placa) {
+      Alert.alert("Erro", "Digite a placa do veículo");
+      return;
+    }
 
-    const novasVagas = vagas.map((vaga) =>
-      vaga.id === vagaId ? { ...vaga, placa, data: "10/10/25", hora: "09:00" } : vaga
-    );
+    try {
+      const response = await axios.post(`${API_URL}/api/veiculos/entrada`, {
+        placa: placa,
+      }, {
+        headers: { "Content-Type": "application/json" }
+      });
 
-    setVagas(novasVagas);
-    setPlaca("");
-    navigation.navigate("Lista");
+      const veiculoEntrando = response.data.veiculo;
+
+      const novasVagas = vagas.map((vaga) =>
+        vaga.id === vagaId
+          ? {
+              ...vaga,
+              placa: veiculoEntrando.placa,
+              data: veiculoEntrando.dataEntrada,
+              hora: veiculoEntrando.horarioEntrada.split(".")[0], 
+            }
+          : vaga
+      );
+
+      setVagas(novasVagas);
+
+      Alert.alert("Sucesso", response.data.mensagem);
+      navigation.navigate("Lista");
+
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+      Alert.alert("Erro", "Não foi possível liberar a entrada do veículo");
+    }
   };
 
   return (
@@ -29,17 +55,17 @@ export default function Entrada({ navigation, route, vagas, setVagas }) {
         />
       </TouchableOpacity>
 
-      <Text style={styles.title}>Registrar Veículo</Text>
+      <Text style={styles.title}>Entrada de Veículo</Text>
 
       <TextInput
-        style={styles.input}
-        placeholder="Digite a placa"
+        style={[styles.input, { marginTop: 50 }]}
+        placeholder="Digite a placa do veículo"
         placeholderTextColor="#999999"
         value={placa}
-        onChangeText={setPlaca}
+        onChangeText={(text) => setPlaca(text)}
       />
 
-      <TouchableOpacity style={styles.button} onPress={confirmar}>
+      <TouchableOpacity style={styles.button} onPress={liberarEntrada}>
         <Text style={styles.buttonText}>Confirmar</Text>
       </TouchableOpacity>
     </View>

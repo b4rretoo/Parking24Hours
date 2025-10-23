@@ -12,7 +12,7 @@ import Saida from "./src/screens/saida";
 
 const Stack = createNativeStackNavigator();
 
-// Objeto home:home
+
 const screens = {
   Inicial: Inicial,
   Logar: Logar,
@@ -35,7 +35,7 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Inicial" screenOptions={{ headerShown: false }}>
 
-        {/* Telas que não precisam de props extras */}
+        
         <Stack.Screen name="Inicial">
           {({ navigation, route }) => <screens.Inicial navigation={navigation} route={route} vagas={vagas} setVagas={setVagas} />}
         </Stack.Screen>
@@ -48,7 +48,7 @@ export default function App() {
           {({ navigation, route }) => <screens.Cadastro navigation={navigation} route={route} vagas={vagas} setVagas={setVagas} />}
         </Stack.Screen>
 
-        {/* Telas que precisam de vagas e setVagas */}
+        
         <Stack.Screen name="Lista">
           {({ navigation, route }) => <screens.Lista navigation={navigation} route={route} vagas={vagas} setVagas={setVagas} />}
         </Stack.Screen>
